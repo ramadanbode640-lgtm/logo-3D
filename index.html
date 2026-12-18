@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مولّد الشعارات ثلاثية الأبعاد | 3D Logo Maker</title>
+<meta name="description" content="أداة بسيطة لتصميم شعارات ثلاثية الأبعاد: اكتب الاسم، اختر الألوان والعمق والزاوية، ثم حمّل الشعار بصيغة PNG.">
+<style>
+  @font-face{font-family:'Poppins';font-weight:900;src:url('fonts/poppins-latin-900-normal.woff2') format('woff2');font-display:swap}
+  @font-face{font-family:'Cairo';font-weight:900;src:url('fonts/cairo-arabic-900-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF;font-display:swap}
+  @font-face{font-family:'Cairo';font-weight:900;src:url('fonts/cairo-latin-900-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap}
+  @font-face{font-family:'Lobster';font-weight:400;src:url('fonts/lobster-latin-400-normal.woff2') format('woff2');font-display:swap}
+  @font-face{font-family:'Bebas Neue';font-weight:400;src:url('fonts/bebas-neue-latin-400-normal.woff2') format('woff2');font-display:swap}
+
+  :root{
+    --bg:#0f1220; --panel:#171b30; --panel2:#1e2340; --line:#2b3158;
+    --ink:#eef0ff; --muted:#9aa1c8; --brand:#7c5cff; --brand2:#00d4ff; --ok:#2ee59d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Cairo','Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;min-height:100vh;
+    background-image:radial-gradient(circle at 85% 0%,rgba(124,92,255,.22),transparent 40%),radial-gradient(circle at 0% 100%,rgba(0,212,255,.14),transparent 40%);
+    overflow-x:hidden}
+  header{padding:22px 0 8px}
+  .wrap{width:min(1180px,94%);margin-inline:auto}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;font-weight:900;font-size:1.2rem;box-shadow:0 8px 20px rgba(124,92,255,.45)}
+  .brand h1{font-size:1.35rem;font-weight:800}
+  .brand small{display:block;color:var(--muted);font-size:.8rem;font-weight:400;margin-top:-4px}
+  .pill{background:var(--panel);border:1px solid var(--line);padding:6px 16px;border-radius:999px;color:var(--muted);font-size:.85rem}
+
+  .app{display:grid;grid-template-columns:1fr 360px;gap:22px;margin:18px auto 50px}
+  .stage{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:14px;align-self:start;position:sticky;top:14px}
+  .canvas-box{border-radius:16px;overflow:hidden;position:relative;background:
+    repeating-conic-gradient(#2a2f52 0% 25%,#222645 0% 50%) 50%/22px 22px}
+  canvas{display:block;width:100%;height:auto}
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{border:0;cursor:pointer;font-family:inherit;font-weight:700;font-size:.95rem;padding:11px 20px;border-radius:12px;color:#fff;background:linear-gradient(135deg,var(--brand),#5a3df0);transition:.2s}
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+  .btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--ink)}
+  .btn.ok{background:linear-gradient(135deg,#1bbf85,#0e9a68)}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px;align-self:start}
+  .panel h2{font-size:1rem;color:var(--brand2);font-weight:800}
+  .field label{display:flex;justify-content:space-between;font-size:.88rem;color:var(--muted);margin-bottom:4px;font-weight:600}
+  .field label b{color:var(--ink);font-weight:700}
+  input[type=text],select{width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);font-family:inherit;font-size:1rem}
+  input[type=text]:focus,select:focus{outline:none;border-color:var(--brand)}
+  input[type=range]{width:100%;accent-color:var(--brand)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .color{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:6px 10px}
+  .color input{width:34px;height:30px;border:0;background:none;padding:0;cursor:pointer}
+  .color span{font-size:.8rem;color:var(--muted);direction:ltr;unicode-bidi:isolate}
+  .check{display:flex;align-items:center;gap:8px;font-size:.9rem;cursor:pointer;color:var(--ink)}
+  .check input{accent-color:var(--brand);width:18px;height:18px}
+  .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .preset{height:40px;border-radius:12px;border:2px solid transparent;cursor:pointer;transition:.2s}
+  .preset:hover{transform:scale(1.07);border-color:#fff}
+  .sep{height:1px;background:var(--line)}
+  .tip{font-size:.78rem;color:var(--muted);text-align:center}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 0 30px}
+
+  @media (max-width:900px){
+    .app{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <div class="mark">3D</div>
+      <h1>مولّد الشعارات ثلاثية الأبعاد<small>3D Logo Maker</small></h1>
+    </div>
+    <span class="pill">اكتب · لوّن · حمّل PNG</span>
+  </div>
+</header>
+
+<main class="wrap app">
+  <section class="stage">
+    <div class="canvas-box"><canvas id="cv" width="1200" height="720" aria-label="معاينة الشعار"></canvas></div>
+    <div class="actions">
+      <button class="btn ok" id="download">⬇ تحميل PNG</button>
+      <button class="btn ghost" id="random">🎲 تصميم عشوائي</button>
+      <button class="btn ghost" id="reset">↺ إعادة ضبط</button>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <h2>النص</h2>
+    <div class="field"><label for="text">اسم الشعار</label><input type="text" id="text" value="NOVA" maxlength="18"></div>
+    <div class="field"><label for="sub">سطر فرعي (اختياري)</label><input type="text" id="sub" value="CREATIVE STUDIO" maxlength="30"></div>
+    <div class="field"><label for="font">نوع الخط</label>
+      <select id="font">
+        <option value="900 {s}px 'Poppins', 'Cairo', sans-serif">Poppins (عريض)</option>
+        <option value="900 {s}px 'Cairo', sans-serif">Cairo (عربي / إنجليزي)</option>
+        <option value="400 {s}px 'Bebas Neue', 'Cairo', sans-serif">Bebas Neue</option>
+        <option value="400 {s}px 'Lobster', 'Cairo', cursive">Lobster</option>
+      </select>
+    </div>
+    <div class="sep"></div>
+
+    <h2>الشكل والعمق</h2>
+    <div class="field"><label for="badge">شكل الخلفية</label>
+      <select id="badge">
+        <option value="none">بدون</option>
+        <option value="circle" selected>دائرة</option>
+        <option value="round">مربع بحواف دائرية</option>
+        <option value="hex">سداسي</option>
+        <option value="diamond">معيّن</option>
+      </select>
+    </div>
+    <div class="field"><label for="size">حجم النص <b id="sizeV">100%</b></label><input type="range" id="size" min="50" max="140" value="100"></div>
+    <div class="field"><label for="depth">العمق <b id="depthV">34</b></label><input type="range" id="depth" min="0" max="80" value="34"></div>
+    <div class="field"><label for="angle">اتجاه العمق <b id="angleV">45°</b></label><input type="range" id="angle" min="0" max="360" value="45"></div>
+    <label class="check"><input type="checkbox" id="spin"> تحريك الزاوية تلقائيًا</label>
+    <div class="sep"></div>
+
+    <h2>الألوان</h2>
+    <div class="two">
+      <div class="field"><label>لون النص</label><div class="color"><input type="color" id="cText" value="#ffd24a"><span id="cTextV">#ffd24a</span></div></div>
+      <div class="field"><label>لون الخلفية</label><div class="color"><input type="color" id="cBadge" value="#7c5cff"><span id="cBadgeV">#7c5cff</span></div></div>
+    </div>
+    <div class="two">
+      <div class="field"><label>لون الصورة</label><div class="color"><input type="color" id="cBg" value="#12162b"><span id="cBgV">#12162b</span></div></div>
+      <div class="field"><label>&nbsp;</label><label class="check" style="margin-top:8px"><input type="checkbox" id="transp"> خلفية شفافة</label></div>
+    </div>
+    <label class="check"><input type="checkbox" id="shadow" checked> ظل على الأرض</label>
+    <div class="field"><label>ألوان جاهزة</label>
+      <div class="presets" id="presets"></div>
+    </div>
+    <p class="tip">الألوان الجانبية بتتحسب تلقائيًا من اللون الأساسي.</p>
+  </aside>
+</main>
+
+<footer>مشروع تدريبي لعرض مهارات الواجهات الأمامية · HTML + CSS + JavaScript (Canvas) · 2026</footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+
+  const defaults = {
+    text:'NOVA', sub:'CREATIVE STUDIO', font:0, badge:'circle', size:100, depth:34, angle:45,
+    cText:'#ffd24a', cBadge:'#7c5cff', cBg:'#12162b', transp:false, shadow:true, spin:false
+  };
+
+  const presets = [
+    {name:'ذهبي',  t:'#ffd24a', b:'#7c5cff', bg:'#12162b'},
+    {name:'نيون',  t:'#2ef2c4', b:'#ff2d95', bg:'#0b0d1a'},
+    {name:'محيط',  t:'#ffffff', b:'#0a84ff', bg:'#06223f'},
+    {name:'حلوى',  t:'#fff3a8', b:'#ff6b9a', bg:'#3a1840'}
+  ];
+
+  /* ---------- أدوات الألوان ---------- */
+  const hex2rgb = h => { h=h.replace('#',''); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); };
+  const rgb2hex = (r,g,b) => '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+  const shade = (hex, amt) => { // amt: -1..1
+    const [r,g,b] = hex2rgb(hex);
+    return amt<0 ? rgb2hex(r*(1+amt), g*(1+amt), b*(1+amt))
+                 : rgb2hex(r+(255-r)*amt, g+(255-g)*amt, b+(255-b)*amt);
+  };
+
+  /* ---------- مسارات الأشكال ---------- */
+  function badgePath(type, cx, cy, r){
+    const p = new Path2D();
+    if(type==='circle'){ p.arc(cx,cy,r,0,Math.PI*2); }
+    else if(type==='round'){
+      const s=r*1.7, x=cx-s/2, y=cy-s/2, rad=s*.24;
+      p.moveTo(x+rad,y); p.arcTo(x+s,y,x+s,y+s,rad); p.arcTo(x+s,y+s,x,y+s,rad);
+      p.arcTo(x,y+s,x,y,rad); p.arcTo(x,y,x+s,y,rad); p.closePath();
+    } else if(type==='hex'){
+      for(let i=0;i<6;i++){ const a=Math.PI/3*i-Math.PI/2; const x=cx+Math.cos(a)*r*1.05, y=cy+Math.sin(a)*r*1.05; i?p.lineTo(x,y):p.moveTo(x,y); }
+      p.closePath();
+    } else if(type==='diamond'){
+      const k=r*1.18; p.moveTo(cx,cy-k); p.lineTo(cx+k,cy); p.lineTo(cx,cy+k); p.lineTo(cx-k,cy); p.closePath();
+    }
+    return p;
+  }
+
+  /* ---------- الرسم ---------- */
+  let state = {...defaults};
+
+  function fontString(sz){ return $('font').value.replace('{s}', Math.round(sz)); }
+
+  function draw(){
+    const s = state;
+    ctx.clearRect(0,0,W,H);
+    if(!s.transp){ ctx.fillStyle = s.cBg; ctx.fillRect(0,0,W,H); }
+
+    const a = s.angle*Math.PI/180;
+    const vx = Math.cos(a), vy = Math.sin(a);
+    const D = s.depth;
+    const hasBadge = s.badge!=='none';
+    const bDepth = hasBadge ? Math.round(D*0.9) : 0;
+    const tDepth = Math.round(D*0.6);
+
+    // مكان الشعار: وسط الصورة، مع مساحة للسطر الفرعي
+    const hasSub = s.sub.trim().length>0;
+    const cx = W/2, cy = hasSub ? H*0.46 : H*0.5;
+    const R = Math.min(W,H)*0.30;
+
+    // حجم النص: يتناسب مع الشكل أو العرض
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.direction = /[\u0600-\u06FF]/.test(s.text) ? 'rtl' : 'ltr';
+    let fs = hasBadge ? R*0.75 : 190;
+    ctx.font = fontString(fs);
+    const maxW = hasBadge ? R*1.55 : W*0.78;
+    const mw = ctx.measureText(s.text).width;
+    if(mw>maxW) fs *= maxW/mw;
+    fs *= s.size/100;
+    ctx.font = fontString(fs);
+
+    // إزاحة لتوسيط المجموعة بعد إضافة العمق
+    const extFront = hasBadge ? tDepth : 0;
+    const extBack  = hasBadge ? bDepth : D;
+    const shiftX = -vx*(extBack - extFront)/2;
+    const shiftY = -vy*(extBack - extFront)/2;
+    const ox = cx + shiftX, oy = cy + shiftY;
+
+    const bColor = s.cBadge, tColor = s.cText;
+    const shapeBase = hasBadge ? bDepth : Math.max(D,0);
+
+    // ظل أرضي
+    if(s.shadow){
+      ctx.save();
+      const gx = ox + vx*shapeBase*0.6, gy = H*0.86;
+      const g = ctx.createRadialGradient(gx,gy,10,gx,gy,R*1.25);
+      g.addColorStop(0,'rgba(0,0,0,.45)'); g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.translate(gx,gy); ctx.scale(1,.18); ctx.translate(-gx,-gy);
+      ctx.beginPath(); ctx.arc(gx,gy,R*1.25,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+
+    // --- الخلفية (الشكل) ---
+    if(hasBadge){
+      const path = badgePath(s.badge, 0, 0, R);
+      for(let i=bDepth;i>=1;i--){
+        const k = i/bDepth;
+        ctx.save(); ctx.translate(ox+vx*i, oy+vy*i);
+        ctx.fillStyle = shade(bColor, -0.28 - 0.22*k);
+        ctx.fill(path);
+        ctx.restore();
+      }
+      // الوجه الأمامي
+      ctx.save(); ctx.translate(ox,oy);
+      const g = ctx.createLinearGradient(-R,-R,R,R);
+      g.addColorStop(0, shade(bColor,.35)); g.addColorStop(.5, bColor); g.addColorStop(1, shade(bColor,-.18));
+      ctx.fillStyle = g; ctx.fill(path);
+      ctx.lineWidth = 5; ctx.strokeStyle = shade(bColor,.55); ctx.globalAlpha=.55; ctx.stroke(path);
+      ctx.restore();
+    }
+
+    // --- النص ---
+    const t0x = ox, t0y = oy;
+    // طبقات عمق النص (من الخلف للأمام): نطلع من الوجه الأمامي للشكل نحو المشاهد
+    for(let j=tDepth*(hasBadge?1:0) + (hasBadge?0:D); j>=1; j--){
+      const k = j/Math.max(1,(hasBadge?tDepth:D));
+      const off = hasBadge ? -(tDepth - j) : j; // داخل الشكل: يبرز نحو المشاهد
+      ctx.save();
+      ctx.translate(t0x + vx*(hasBadge? (-tDepth + j) : j), t0y + vy*(hasBadge? (-tDepth + j) : j));
+      ctx.fillStyle = shade(tColor, -0.30 - 0.25*k);
+      ctx.fillText(s.text, 0, 0);
+      ctx.restore();
+    }
+    // الوجه الأمامي للنص
+    ctx.save();
+    const fx = hasBadge ? -vx*tDepth : 0, fy = hasBadge ? -vy*tDepth : 0;
+    ctx.translate(t0x+fx, t0y+fy);
+    const tg = ctx.createLinearGradient(0,-fs*.5,0,fs*.5);
+    tg.addColorStop(0, shade(tColor,.55)); tg.addColorStop(.45, tColor); tg.addColorStop(1, shade(tColor,-.15));
+    ctx.fillStyle = tg; ctx.fillText(s.text,0,0);
+    ctx.lineWidth = Math.max(2, fs*.015); ctx.strokeStyle = shade(tColor,.7); ctx.globalAlpha=.55;
+    ctx.strokeText(s.text,0,0);
+    ctx.restore();
+
+    // --- السطر الفرعي ---
+    if(hasSub){
+      ctx.save();
+      ctx.direction = /[\u0600-\u06FF]/.test(s.sub) ? 'rtl' : 'ltr';
+      const sfs = Math.max(26, Math.min(54, R*0.2));
+      ctx.font = fontString(sfs);
+      ctx.letterSpacing = /[\u0600-\u06FF]/.test(s.sub) ? '0px' : (sfs*0.22)+'px';
+      const sy = Math.min(H-46, cy + R + 70 + (hasBadge?bDepth*0.2:D*0.2));
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillText(s.sub, W/2+3, sy+4);
+      ctx.fillStyle = s.transp ? shade(tColor,0) : shade(tColor,.25); ctx.fillText(s.sub, W/2, sy);
+      ctx.restore();
+    }
+  }
+
+  /* ---------- ربط الأدوات ---------- */
+  const bind = (id, key, fmt) => {
+    const el = $(id);
+    const ev = el.type==='checkbox' ? 'change' : 'input';
+    el.addEventListener(ev, () => {
+      state[key] = el.type==='checkbox' ? el.checked : (el.type==='range' ? +el.value : el.value);
+      if(fmt) fmt(state[key]);
+      draw();
+    });
+  };
+  bind('text','text'); bind('sub','sub');
+  bind('badge','badge');
+  bind('size','size', v=>$('sizeV').textContent=v+'%');
+  bind('depth','depth', v=>$('depthV').textContent=v);
+  bind('angle','angle', v=>$('angleV').textContent=v+'°');
+  bind('cText','cText', v=>$('cTextV').textContent=v);
+  bind('cBadge','cBadge', v=>$('cBadgeV').textContent=v);
+  bind('cBg','cBg', v=>$('cBgV').textContent=v);
+  bind('transp','transp'); bind('shadow','shadow');
+  $('font').addEventListener('change', () => { loadFont().then(draw); });
+
+  /* حركة الزاوية */
+  let raf=null;
+  $('spin').addEventListener('change', e => {
+    state.spin = e.target.checked;
+    if(state.spin){
+      const tick = () => {
+        state.angle = (state.angle + 0.8) % 360;
+        $('angle').value = state.angle; $('angleV').textContent = Math.round(state.angle)+'°';
+        draw(); raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    } else { cancelAnimationFrame(raf); }
+  });
+
+  /* ألوان جاهزة */
+  const pBox = $('presets');
+  presets.forEach(p => {
+    const b = document.createElement('button');
+    b.className='preset'; b.title=p.name; b.setAttribute('aria-label', p.name);
+    b.style.background = `linear-gradient(135deg, ${p.b} 0 55%, ${p.t} 55% 100%)`;
+    b.addEventListener('click', () => applyColors(p.t,p.b,p.bg));
+    pBox.appendChild(b);
+  });
+  function applyColors(t,b,bg){
+    state.cText=t; state.cBadge=b; state.cBg=bg;
+    $('cText').value=t; $('cBadge').value=b; $('cBg').value=bg;
+    $('cTextV').textContent=t; $('cBadgeV').textContent=b; $('cBgV').textContent=bg;
+    draw();
+  }
+
+  /* عشوائي */
+  const rnd = n => Math.floor(Math.random()*n);
+  const hsl2hex = (h,s,l) => { s/=100; l/=100; const k=n=>(n+h/30)%12, a=s*Math.min(l,1-l);
+    const f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))); return rgb2hex(f(0)*255,f(8)*255,f(4)*255); };
+  $('random').addEventListener('click', () => {
+    const h = rnd(360);
+    applyColors(hsl2hex((h+180)%360, 90, 62), hsl2hex(h,80,55), hsl2hex(h,45,14));
+    const shapes=['circle','round','hex','diamond']; state.badge = shapes[rnd(4)]; $('badge').value = state.badge;
+    state.depth = 20+rnd(50); $('depth').value = state.depth; $('depthV').textContent = state.depth;
+    state.angle = rnd(360); $('angle').value = state.angle; $('angleV').textContent = state.angle+'°';
+    draw();
+  });
+
+  /* إعادة ضبط */
+  $('reset').addEventListener('click', () => {
+    state = {...defaults};
+    $('text').value=state.text; $('sub').value=state.sub; $('font').selectedIndex=0; $('badge').value=state.badge;
+    $('size').value=state.size; $('sizeV').textContent='100%';
+    $('depth').value=state.depth; $('depthV').textContent=state.depth;
+    $('angle').value=state.angle; $('angleV').textContent=state.angle+'°';
+    $('transp').checked=false; $('shadow').checked=true; $('spin').checked=false; cancelAnimationFrame(raf);
+    applyColors(defaults.cText, defaults.cBadge, defaults.cBg);
+    loadFont().then(draw);
+  });
+
+  /* تحميل PNG */
+  $('download').addEventListener('click', () => {
+    cv.toBlob(blob => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '3d-logo.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+    }, 'image/png');
+  });
+
+  /* تحميل الخط قبل الرسم */
+  function loadFont(){
+    const f = $('font').value.replace('{s}','60');
+    return Promise.all([document.fonts.load(f, state.text||'A'), document.fonts.load(f,'Ab')]).catch(()=>{});
+  }
+  loadFont().then(draw);
+  draw();
+})();
+</script>
+</body>
+</html>
